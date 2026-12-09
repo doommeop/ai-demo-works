@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 桌面小幫手｜今日出貨單 · 示範作品</title>
+<meta name="description" content="把官網、LINE、電話三份訂單合成出貨單與揀貨單，附 5 步驟操作說明與實際產出。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="crumb"><a href="../index.html">← 回示範作品</a></p>
+    <span class="eyebrow">04 ／ 已有示範</span>
+    <h1>桌面小幫手｜今日出貨單</h1>
+    <p class="sub">示範客戶：山腳下咖啡（兩間店＋禮盒網購）　｜　Windows 小工具，雙擊就跑</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p>把每天早上「官網訂單 ＋ LINE 訊息 ＋ 電話接單」三份資料合成兩張紙：一張出貨單、一張揀貨單。重複的單自動去掉，地址缺漏、數量打錯、金額對不上的單會標紅列在「異常」分頁，不會混進揀貨數量。</p>
+
+  <h2>5 個步驟</h2>
+  <ol>
+    <li><b>安裝 Python</b>：到 python.org 下載 3.10 以上版本，安裝時勾選「Add Python to PATH」。</li>
+    <li><b>下載資料夾</b>：把 repo 的 <code>desktop-shipping/</code> 存到電腦任一位置（例如 <code>D:\山腳下咖啡\出貨小幫手</code>），路徑不要有特殊符號。</li>
+    <li><b>放入今天的訂單</b>：官網匯出的 CSV、LINE 貼上的文字、電話接單表放進 <code>orders\</code>（欄位格式見資料夾內的 <code>操作說明.md</code> 第 4 節）。</li>
+    <li><b>雙擊 <code>產生今日出貨單.bat</code></b>：第一次會自動建環境並安裝套件（約 1～2 分鐘），之後每次約 1 秒。</li>
+    <li><b>拿成品</b>：到 <code>output\當天日期\</code> 開 <code>今日出貨單.xlsx</code> 與 <code>揀貨單.pdf</code>；畫面最後一行會寫「正常幾筆／異常幾筆」。</li>
+  </ol>
+
+  <p>
+    <a class="card-link" href="https://github.com/doommeop/ai-demo-works/tree/main/desktop-shipping">下載程式（GitHub）</a>
+    <a class="card-link card-link--ghost" href="https://github.com/doommeop/ai-demo-works/raw/main/desktop-shipping/output/2026-12-09/%E4%BB%8A%E6%97%A5%E5%87%BA%E8%B2%A8%E5%96%AE.xlsx">看範例 Excel</a>
+  </p>
+
+  <h2>產出什麼</h2>
+  <table>
+    <tr><th>檔案</th><th>內容</th><th>誰看</th></tr>
+    <tr><td>出貨單.xlsx</td><td>依行政區分組，異常列紅底，每區小計與今日合計</td><td>出貨的人</td></tr>
+    <tr><td>異常分頁</td><td>問題類型、怎麼修、原始內容</td><td>接單／客服</td></tr>
+    <tr><td>揀貨單.xlsx／PDF</td><td>A4 一頁，各品項要包幾盒、分區配送、包裝確認欄</td><td>包貨的人</td></tr>
+    <tr><td>logs\run.log</td><td>每次一行：時間、正常／異常筆數、盒數、金額</td><td>老闆</td></tr>
+  </table>
+
+  <h2>它會自動做的檢查</h2>
+  <table>
+    <tr><th>檢查</th><th>判定方式</th><th>示範資料的例子</th></tr>
+    <tr><td>缺地址</td><td>地址空白或少於 8 個字</td><td>周文彬只有電話沒有地址</td></tr>
+    <tr><td>數量異常</td><td>0 盒，或超過 20 盒</td><td>「99盒」多半多打一個 9</td></tr>
+    <tr><td>金額不符</td><td>數量 × 單價 ≠ 單上金額</td><td>2 盒中焙應為 1,360，單上寫 1,200</td></tr>
+    <tr><td>重複單</td><td>姓名＋電話相同</td><td>同一人官網與 LINE 各一筆</td></tr>
+    <tr><td>缺電話</td><td>沒有電話，無法聯繫</td><td>LINE 的黃先生</td></tr>
+  </table>
+
+  <h2>實際跑一次（2026-12-09）</h2>
+  <pre><code>  [OK]   官網訂單.csv：10 筆
+  [OK]   LINE訂單.txt：8 筆
+  [OK]   電話訂單.csv：8 筆
+合併 26 筆 → 正常 19 筆、異常 7 筆（金額不符 1、缺地址 1、重複單 2、數量異常 2、缺電話 1）
+結果：正常 19 筆／異常 7 筆｜38 盒、NT$ 26,910｜0.7s</code></pre>
+
+  <h2>也有網頁版</h2>
+  <p>想用「貼上訊息、按按鈕」的方式操作，雙擊 <code>開啟操作頁面.bat</code>，瀏覽器會打開本機頁面。只綁 127.0.0.1，不對外開 port。</p>
+
+  <div class="note">資料夾內的訂單全部是程式產生的示範資料，不是真實客戶資料。要換成店裡的真實資料，看 <code>操作說明.md</code> 第 4 節。</div>
+
+  <h2>已知限制</h2>
+  <ul>
+    <li>LINE 文字是「猜」的，格式太奇怪會落到異常分頁，不會硬猜。</li>
+    <li>只做同一天的單，不連接官網或 LINE 的 API。</li>
+    <li>尚未設定排程，要每天固定時間自動跑，確認後再開工作排程器。</li>
+  </ul>
+
+</main>
+<footer><div class="wrap"><b>示範作品 · 北大數位工作室</b>　｜　<a href="../index.html">回 11 項列表</a></div></footer>
+</body>
+</html>

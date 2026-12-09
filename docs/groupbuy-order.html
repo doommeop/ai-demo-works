@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>＋1 自動成單小幫手｜團購 · 示範作品</title>
+<meta name="description" content="LINE 群組「+1」洗版自動成單：認人、認品項、合併重複留言，產出可下單的三頁 Excel。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="crumb"><a href="../index.html">← 回示範作品</a></p>
+    <span class="eyebrow">加碼示範 ／ 已有示範</span>
+    <h1>＋1 自動成單小幫手</h1>
+    <p class="sub">示範客群：社區團購店（LINE 群組收單）　｜　不接 LINE API，貼上訊息就能跑</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p>團購店在 LINE 群組開團，客人留言「+1」「A款+2」「兩份B」「王太太 A*1 B*2」，訊息一洗版，老闆就要一筆一筆抄進 Excel。這支程式把整串訊息讀進來，自動認人、認品項、認數量、合併重複留言，直接產出可以下單的三頁 Excel。</p>
+
+  <p><a class="card-link" href="https://github.com/doommeop/ai-demo-works/tree/main/groupbuy-order">下載程式（GitHub）</a>
+     <a class="card-link card-link--ghost" href="https://github.com/doommeop/ai-demo-works/raw/main/groupbuy-order/%E8%A8%82%E5%96%AE%E7%B8%BD%E8%A1%A8.xlsx">看範例 Excel</a></p>
+
+  <h2>5 個步驟</h2>
+  <ol>
+    <li><b>安裝套件</b>：在這個資料夾開命令提示字元，執行 <code>pip install openpyxl pillow</code>（只裝一次）。</li>
+    <li><b>雙擊 <code>執行.bat</code></b>：畫面會印出一行摘要，資料夾裡多出 Excel 與兩張對照圖。</li>
+    <li><b>換成自己的群組</b>：把 LINE 群組訊息複製進 <code>group_messages.txt</code>，一行一則，格式 <code>時間 TAB 暱稱 TAB 訊息</code>。</li>
+    <li><b>改設定</b>：打開 <code>config.json</code>，改主推品（<code>main_item</code>）、品名、單價、溫層、別名（例如打「雞腿」也算 A）。</li>
+    <li><b>打開 <code>訂單總表.xlsx</code></b>：先處理「異常」分頁，再看「訂單明細」，「品項彙總」直接截圖傳給廠商下單。</li>
+  </ol>
+
+  <h2>三個分頁在做什麼</h2>
+  <table>
+    <tr><th>分頁</th><th>內容</th></tr>
+    <tr><td>訂單明細</td><td>客人、品項、數量、單價、小計、溫層、原始訊息；合併後在備註寫「合併 N 則」</td></tr>
+    <tr><td>品項彙總</td><td>A／B／C 各幾份、總金額、溫層，給廠商下單用</td></tr>
+    <tr><td>異常</td><td>無法解析、數量 &gt;20、同則衝突、未具名、溫層標錯、已取消，附原文與建議處理</td></tr>
+  </table>
+
+  <h2>它認得哪些寫法</h2>
+  <table>
+    <tr><th>客人寫的</th><th>解析結果</th></tr>
+    <tr><td><code>+1</code>、<code>＋１</code></td><td>主推品 ×1（示範為 A）</td></tr>
+    <tr><td><code>+2</code>、<code>兩份</code>、<code>3份</code></td><td>主推品 ×N</td></tr>
+    <tr><td><code>A款+1</code>、<code>A+2</code>、<code>A*3</code>、<code>Ｂ＊２</code></td><td>A ×N（全形半形都吃）</td></tr>
+    <tr><td><code>水餃x3</code>、<code>雞腿排*2</code></td><td>用別名對到 A／B／C</td></tr>
+    <tr><td><code>A*1 B*2</code></td><td>一則多品項</td></tr>
+    <tr><td><code>同上再+1</code></td><td>接續這位客人上一次點的品項</td></tr>
+    <tr><td><code>取消C</code></td><td>把 C 從訂單移除，並記在異常分頁</td></tr>
+    <tr><td><code>A*30</code>、<code>???</code></td><td>不硬猜，丟異常分頁等人工確認</td></tr>
+  </table>
+
+  <h2>實際跑一次（2026-12-09）</h2>
+  <pre><code>60 則 → 18 位客人、32 筆訂單、合併 23 則重複、3 則無法解析、總金額 NT$ 13,020
+（另有 3 則店長公告自動略過、11 則列在異常分頁、單筆上限 20 份）</code></pre>
+
+  <div class="note">示範訊息在 <code>group_messages.txt</code>（60 則、18 位客人，格式故意不統一），由 <code>make_messages.py</code> 產生，不是真實客戶資料。</div>
+
+  <h2>已知限制</h2>
+  <ul>
+    <li>只認 A／B／C 三種代號＋<code>config.json</code> 裡的別名，新品項要自己加。</li>
+    <li>「同上」只接續該客人上一次點的品項，不是整張單複製。</li>
+    <li>真的接 LINE 之後，還要處理「收回訊息」與「暱稱重複」，這版沒做。</li>
+  </ul>
+
+</main>
+<footer><div class="wrap"><b>示範作品 · 北大數位工作室</b>　｜　<a href="../index.html">回 11 項列表</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示範作品 · 北大數位工作室</title>
+<meta name="description" content="11 項 AI 自動化示範作品：桌面小幫手、輕量化網站、瀏覽器小幫手、團購 +1 自動成單。每一項都有可執行的程式與操作說明。">
+<style>
+  :root{
+    --cream:#F6F4EF;
+    --paper:#FFFDF9;
+    --ink:#1E2422;
+    --muted:#6B726C;
+    --green:#2F5D50;
+    --green-dark:#1E4034;
+    --green-soft:#E8F0EC;
+    --line:#DED9CF;
+    --clay:#B4694A;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Helvetica Neue",Arial,sans-serif;
+    line-height:1.65;
+    letter-spacing:.01em;
+  }
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    display:inline-block;font-size:12px;letter-spacing:.18em;
+    color:var(--green);background:var(--green-soft);
+    padding:6px 12px;border-radius:999px;margin:0 0 18px
+  }
+  h1{
+    font-size:clamp(28px,4.6vw,46px);line-height:1.25;margin:0 0 14px;
+    font-weight:800;letter-spacing:-.01em
+  }
+  h1 span{color:var(--green)}
+  .lede{max-width:640px;margin:0;color:var(--muted);font-size:16px}
+  .meta{margin-top:22px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  main{padding:40px 0 64px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .card{
+    display:flex;flex-direction:column;
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:22px 22px 20px;
+    text-decoration:none;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .card--live:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(30,64,52,.10);border-color:#C9D6CF}
+  .card--soon{opacity:.72}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .num{
+    font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted);
+    font-variant-numeric:tabular-nums
+  }
+  .badge{
+    font-size:11px;font-weight:700;letter-spacing:.06em;
+    padding:3px 10px;border-radius:999px;white-space:nowrap
+  }
+  .badge--live{background:var(--green);color:#fff}
+  .badge--soon{background:#EDE9E0;color:#7A756A}
+  .badge--bonus{background:var(--clay);color:#fff}
+  .card h2{font-size:19px;margin:0 0 8px;font-weight:700;line-height:1.4}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+  .card-foot{margin-top:16px;font-size:13px;font-weight:600;color:var(--green)}
+  .card--soon .card-foot{color:#9A9487;font-weight:500}
+  .section-title{
+    display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    margin:44px 0 18px;padding-top:28px;border-top:1px solid var(--line)
+  }
+  .section-title h2{font-size:20px;margin:0}
+  .section-title p{margin:0;font-size:13px;color:var(--muted)}
+  .bonus{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  footer{
+    border-top:1px solid var(--line);padding:26px 0 40px;
+    font-size:13px;color:var(--muted)
+  }
+  footer .brand{color:var(--ink);font-weight:700}
+  @media (max-width:520px){
+    header{padding:40px 0 22px}
+    .grid,.bonus{grid-template-columns:1fr}
+    .card{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">北大數位工作室 ／ 示範作品</p>
+    <h1>11 項 AI 自動化<br><span>真的能跑</span>的示範作品</h1>
+    <p class="lede">不是提案簡報，也不是概念圖。每一項都有可以下載、可以雙擊執行的程式，附 5 步驟操作說明與實際產出。做得到的那幾項，點進去就能看。</p>
+    <p class="meta">示範客戶：山腳下咖啡（兩間店＋禮盒網購）　｜　最後更新：<b>2026-12-09</b>　｜　<a href="https://github.com/doommeop/ai-demo-works">原始碼</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="grid">
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">01</span><span class="badge badge--soon">準備中</span></div>
+      <h2>社群管理</h2>
+      <p>排程貼文、留言彙整、私訊分類，一個人管好幾個帳號。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">02</span><span class="badge badge--soon">準備中</span></div>
+      <h2>廣告投放</h2>
+      <p>素材與文案批次產出，投放成效自動整理成週報。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">03</span><span class="badge badge--soon">準備中</span></div>
+      <h2>LINE Bot 小秘書</h2>
+      <p>群組收單、關鍵字回覆、預約提醒，接在原本的 LINE 上。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <a class="card card--live" href="docs/04-desktop-shipping.html">
+      <div class="card-top"><span class="num">04</span><span class="badge badge--live">已有示範</span></div>
+      <h2>桌面小幫手</h2>
+      <p>把每天早上要手動合併的三份訂單，變成雙擊一次就產出的出貨單與揀貨單。</p>
+      <div class="card-foot">看成品與 5 步驟 →</div>
+    </a>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">05</span><span class="badge badge--soon">準備中</span></div>
+      <h2>資料爬取與 AI 知識庫</h2>
+      <p>把散在網站與 PDF 的資料抓回來，變成問得出來的知識庫。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">06</span><span class="badge badge--soon">準備中</span></div>
+      <h2>火柴人與簡報動態影音</h2>
+      <p>文字腳本自動轉成分鏡與動畫，做說明影片不用排拍攝。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">07</span><span class="badge badge--soon">準備中</span></div>
+      <h2>AI 虛擬員工</h2>
+      <p>把重複的行政流程交給一組會分工的 AI 助理。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <a class="card card--live" href="site/index.html">
+      <div class="card-top"><span class="num">08</span><span class="badge badge--live">已有示範</span></div>
+      <h2>輕量化網站</h2>
+      <p>一頁式品牌網站，沒有後端也能上線，改字不用找工程師。</p>
+      <div class="card-foot">打開網站 →</div>
+    </a>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">09</span><span class="badge badge--soon">準備中</span></div>
+      <h2>工作流程自動化</h2>
+      <p>表單、試算表、通知串成一條線，資料不再手動搬。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">10</span><span class="badge badge--soon">準備中</span></div>
+      <h2>瀏覽器小幫手</h2>
+      <p>每天要開好幾個網站查的東西，交給瀏覽器自己去查、整理成表。</p>
+      <div class="card-foot">出貨追蹤版施工中</div>
+    </div>
+
+    <div class="card card--soon">
+      <div class="card-top"><span class="num">11</span><span class="badge badge--soon">準備中</span></div>
+      <h2>AI 教學與顧問</h2>
+      <p>從工具選型到員工上手，陪你把 AI 真的用進日常工作。</p>
+      <div class="card-foot">示範整理中</div>
+    </div>
+
+  </div>
+
+  <div class="section-title">
+    <h2>加碼示範</h2>
+    <p>使用者研究後新增的客群：社區團購／LINE 群組收單</p>
+  </div>
+
+  <div class="grid bonus">
+    <a class="card card--live" href="docs/groupbuy-order.html">
+      <div class="card-top"><span class="num">＋1</span><span class="badge badge--bonus">已有示範</span></div>
+      <h2>＋1 自動成單小幫手</h2>
+      <p>群組裡「+1」「A款+2」「兩份B」洗版，自動認人、認品項、合併重複留言，產出可下單的三頁 Excel。</p>
+      <div class="card-foot">看成品與 5 步驟 →</div>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">示範作品 · 北大數位工作室</span>
+    ｜ 所有資料皆為程式產生的示範資料，非真實客戶資料。
+    ｜ <a href="README.md">說明文件</a>
+  </div>
+</footer>
+
+</body>
+</html>

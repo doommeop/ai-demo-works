@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 輕量化網站｜山腳下咖啡 · 示範作品</title>
+<meta name="description" content="一頁式品牌網站示範：兩間店、菜單、禮盒、常見問題與預訂表單，沒有後端也能上線。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="crumb"><a href="../index.html">← 回示範作品</a></p>
+    <span class="eyebrow">08 ／ 已有示範</span>
+    <h1>輕量化網站｜山腳下咖啡</h1>
+    <p class="sub">一頁式品牌網站　｜　三個檔案就能上線，不需要資料庫</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p>兩間店的地址與營業時間、菜單、禮盒、常見問題、線上預訂表單，全部放在一頁。沒有資料庫、沒有後台、沒有外部 CDN；要改字只改 <code>content.js</code>。</p>
+
+  <p><a class="card-link" href="../site/index.html">打開網站（線上示範）</a>
+     <a class="card-link card-link--ghost" href="https://github.com/doommeop/ai-demo-works/tree/main/site">下載原始檔</a></p>
+
+  <h2>5 個步驟</h2>
+  <ol>
+    <li><b>下載整個 <code>site/</code> 資料夾</b>（<code>index.html</code>、<code>content.js</code>、<code>編輯器.html</code>、<code>操作說明.md</code> 要放在同一個資料夾）。</li>
+    <li><b>先看成品</b>：雙擊 <code>index.html</code>，瀏覽器就會打開，不需要伺服器。</li>
+    <li><b>改文字</b>：用記事本或 VS Code 開 <code>content.js</code>，改引號裡的字（店名、電話、地址、價格、營業時間）。</li>
+    <li><b>存檔要存成 UTF-8</b>：否則中文會變亂碼；改完重新整理 <code>index.html</code> 就看得到。</li>
+    <li><b>上線</b>：把整個資料夾上傳到任何靜態空間（GitHub Pages、Netlify、自家主機），沒有後端要設定。</li>
+  </ol>
+
+  <h2>不想碰程式碼</h2>
+  <p>打開 <code>編輯器.html</code>，用表單改內容，按「產生 content.js」再覆蓋舊檔就好。</p>
+
+  <h2>網站包含</h2>
+  <table>
+    <tr><th>區塊</th><th>內容</th></tr>
+    <tr><td>首頁</td><td>品牌主張、兩間店資訊、營業時間、公休日、Google 地圖連結</td></tr>
+    <tr><td>菜單</td><td>品項、說明、價格，改 <code>content.js</code> 的 <code>menu.items</code></td></tr>
+    <tr><td>禮盒</td><td>禮盒組合與企業送禮說明</td></tr>
+    <tr><td>常見問題</td><td>折價券、寄送、預訂、停車等問答</td></tr>
+    <tr><td>預訂</td><td>線上預訂表單（示範用，未串接後端）</td></tr>
+  </table>
+
+  <h2>已知限制</h2>
+  <ul>
+    <li>預訂表單目前是示範用（沒有真的送出），要接 Google 表單或 Email 需另外設定。</li>
+    <li>地圖與社群連結是 Google Maps 搜尋連結，不是嵌入地圖。</li>
+    <li>圖片目前用 CSS 漸層與圖示，換成店裡照片時要自己壓縮尺寸。</li>
+  </ul>
+
+</main>
+<footer><div class="wrap"><b>示範作品 · 北大數位工作室</b>　｜　<a href="../index.html">回 11 項列表</a></div></footer>
+</body>
+</html>
