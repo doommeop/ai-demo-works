@@ -3,39 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10 瀏覽器小幫手｜出貨追蹤 · 準備中</title>
-<meta name="description" content="每天自動開瀏覽器查貨運狀態，整理成 Excel。示範作品準備中。">
+<title>10 瀏覽器小幫手｜出貨追蹤 · 示範作品</title>
+<meta name="description" content="用真瀏覽器到黑貓、宅配通、嘉里大榮查 15 筆配送狀態，產出追蹤表與要注意清單。附 5 步驟操作說明與實際輸出。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap">
     <p class="crumb"><a href="../index.html">← 回示範作品</a></p>
-    <span class="eyebrow">10 ／ 準備中</span>
+    <span class="eyebrow">10 ／ 已有示範</span>
     <h1>瀏覽器小幫手｜出貨追蹤</h1>
-    <p class="sub">示範客戶：山腳下咖啡　｜　每天早上自動查 15 筆訂單的配送狀態</p>
+    <p class="sub">示範客戶：山腳下咖啡（禮盒網購）　｜　Playwright ＋ 電腦已安裝的 Edge／Chrome</p>
   </div>
 </header>
 
 <main class="wrap">
 
-  <div class="note">這一項還沒完成可交付的版本。完成後會補上程式、<code>出貨追蹤.xlsx</code> 範例與實際抓取截圖；入口頁也會從「準備中」改成「已有示範」。</div>
+  <p>禮盒寄出後，客人一直問「我的貨到哪了」，老闆要一筆一筆去貨運網站查，忙起來就漏掉。這支程式用真正的瀏覽器到貨運商的公開查件頁，一次查 15 筆，產出一份 Excel，並把「超過 3 天沒到、退回、查無此單、查詢失敗」單獨列在「要注意」分頁。</p>
 
-  <h2>預計做什麼</h2>
-  <p>每天早上一鍵開瀏覽器，到貨運官網查每筆訂單的配送狀態，整理成一份 Excel，分成四類：</p>
+  <p><a class="card-link" href="https://github.com/doommeop/ai-demo-works/tree/main/browser-track">下載程式（GitHub）</a>
+     <a class="card-link card-link--ghost" href="https://github.com/doommeop/ai-demo-works/raw/main/browser-track/%E7%94%A2%E5%87%BA/%E9%85%8D%E9%80%81%E8%BF%BD%E8%B9%A4%E8%A1%A8.xlsx">看範例 Excel</a></p>
+
+  <h2>5 個步驟</h2>
+  <ol>
+    <li><b>整理今天的出貨清單</b>：用 Excel 打開 <code>出貨清單.csv</code>，欄位固定為 <code>出貨日、訂單編號、收件人、電話、貨運商、託運單號、品項</code>；貨運商填 <code>黑貓宅急便</code>、<code>宅配通</code>、<code>嘉里大榮</code>。</li>
+    <li><b>雙擊 <code>執行出貨追蹤.bat</code></b>：第一次會自動建立 Python 環境（約 1～3 分鐘），之後每次約 1 分鐘。執行時 Edge 在背景跑，不會跳視窗。</li>
+    <li><b>看黑色視窗最後一行摘要</b>：例如「15 筆中 9 筆已配達、4 筆運送中、2 筆要注意」，再到 <code>產出\今日摘要.md</code> 看完整清單。</li>
+    <li><b>打開 <code>產出\配送追蹤表.xlsx</code></b>：看「配送追蹤」「要注意」「查詢紀錄」「摘要」四個分頁，紅底列先處理。</li>
+    <li><b>有問題就看截圖</b>：<code>產出\截圖\</code> 有當天三個查件頁的畫面，客人問貨到哪，直接把狀態貼給他。</li>
+  </ol>
+
+  <h2>實際跑一次（2026-12-09）</h2>
+  <pre><code>15 筆中 0 筆已配達、0 筆運送中、15 筆要注意（15 筆查無單號）</code></pre>
+
+  <table>
+    <tr><th>貨運商</th><th>查詢頁</th><th>結果</th><th>耗時</th></tr>
+    <tr><td>黑貓宅急便</td><td>一般包裹查詢（5 筆一次）</td><td>成功，回「查無狀態」</td><td>14.7 秒</td></tr>
+    <tr><td>宅配通</td><td>多筆查件（5 筆一次）</td><td>成功，回「查無資料」</td><td>7.6 秒</td></tr>
+    <tr><td>嘉里大榮</td><td>快速查貨（5 筆一次）</td><td>成功，回「查不到該筆資料」</td><td>15.2 秒</td></tr>
+  </table>
+
+  <div class="note">15 筆全部「查無此單號」是預期結果：<code>出貨清單.csv</code> 的託運單號是為示範產生的虛構號碼，三家貨運商都如實回覆查無資料。這是照實回報，不是程式錯誤，也沒有假造任何配送狀態。換成真單號，同一支程式就會顯示實際貨態。</div>
+
+  <h2>被擋下、沒有硬闖的來源</h2>
+  <table>
+    <tr><th>來源</th><th>狀況</th><th>處理</th></tr>
+    <tr><td>中華郵政（快捷／掛號／包裹）</td><td>需要圖形驗證碼</td><td>跳過，不繞驗證碼</td></tr>
+    <tr><td>7-ELEVEN 交貨便</td><td>頁面有驗證碼</td><td>跳過</td></tr>
+    <tr><td>全家 店到店</td><td>有數字驗證碼</td><td>跳過</td></tr>
+    <tr><td>新竹物流</td><td>Cloudflare Turnstile 安全驗證</td><td>跳過</td></tr>
+    <tr><td>萊爾富</td><td>網站回 403</td><td>跳過</td></tr>
+  </table>
+  <p>最後採用黑貓、宅配通、嘉里大榮三家，都是免登入的公開查件頁。</p>
+
+  <h2>設計重點</h2>
   <ul>
-    <li><b>今日到貨</b>：今天會送到的單，先通知客人。</li>
-    <li><b>運送中</b>：正常在路上的單。</li>
-    <li><b>需注意</b>：超過 3 天沒到、退回、查無此單、地址異常。</li>
-    <li><b>已完成</b>：已簽收的單。</li>
+    <li><b>只查公開頁面</b>：不登入、不下單、不改地址、不繞驗證碼。</li>
+    <li><b>狀態由貨運商決定</b>：程式只讀頁面顯示的文字，不自行推測。</li>
+    <li><b>查詢失敗會如實標示</b>：某家網站掛掉或改版時標「查詢失敗（原因）」，不會偽裝成「運送中」。</li>
+    <li><b>個資留在本機</b>：只有託運單號會送到貨運商網站；收件人與電話只寫進本機 CSV 與 Excel。</li>
   </ul>
-  <p>畫面會印一行摘要，例如「15 筆中 9 筆今天到、3 筆要注意」。</p>
 
-  <h2>目前進度</h2>
-  <p>已確認黑貓、宅配通、全家三個公開查件頁可以免登入操作；中華郵政與 7-11 有圖形驗證碼、新竹物流有機器人阻擋，不會硬闖，會在說明裡寫清楚換了哪一家、為什麼。</p>
+  <h2>已知限制</h2>
+  <ul>
+    <li>示範單號是虛構的，所以這次 15 筆都是查無；要驗證真實貨態，請換成真實單號。</li>
+    <li>貨運商網頁改版時，解析規則可能需要調整；程式會標「查詢失敗」而不是給錯狀態。</li>
+    <li>嘉里大榮的查詢頁要勾選法律聲明才能送出，程式會自動勾選；這只是公開查詢頁的必要步驟，沒有建立帳號。</li>
+    <li>全家、中華郵政、7-11、新竹物流的驗證碼沒有處理，這是刻意設計，不是漏做。</li>
+    <li>這份示範沒有替你設排程；要每天固定時間跑，用 Windows 工作排程器指向 <code>執行出貨追蹤.bat</code>。</li>
+  </ul>
 
-  <h2>為什麼先不放程式</h2>
-  <p>沒實際跑過的東西不放上「已有示範」，避免客戶點進去看到半成品。這一頁在完成前只說明預計做法。</p>
+  <h2>第一次使用前</h2>
+  <ul>
+    <li>電腦要有 Microsoft Edge 或 Google Chrome（Windows 10/11 通常已有 Edge）。</li>
+    <li>電腦要有 Python 3.10 以上（安裝時勾選 Add to PATH）。</li>
+    <li>需要網路；不需要登入任何帳號，也不會下單或改地址。</li>
+  </ul>
 
 </main>
 <footer><div class="wrap"><b>示範作品 · 北大數位工作室</b>　｜　<a href="../index.html">回 11 項列表</a></div></footer>

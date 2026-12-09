@@ -7,7 +7,7 @@
 |---|---|---|
 | 04 | 桌面小幫手（今日出貨單） | [04-desktop-shipping.md](04-desktop-shipping.md) |
 | 08 | 輕量化網站（山腳下咖啡） | [08-website.md](08-website.md) |
-| 10 | 瀏覽器小幫手（出貨追蹤） | 準備中 |
+| 10 | 瀏覽器小幫手（出貨追蹤） | [10-browser-helper.md](10-browser-helper.md) |
 | — | ＋1 自動成單小幫手（團購） | [groupbuy-order.md](groupbuy-order.md) |
 
 實際程式都在 repo 對應的資料夾裡：
