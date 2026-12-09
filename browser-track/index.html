@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 瀏覽器小幫手｜出貨追蹤 · 檔案與截圖</title>
+<meta name="description" content="出貨追蹤小幫手的程式、示範資料、Excel 產出與三張查件頁截圖。">
+<link rel="stylesheet" href="../docs/style.css">
+<style>
+  .shots{display:grid;gap:14px;margin:0 0 22px}
+  .shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{padding:10px 14px;font-size:13px;color:var(--muted)}
+  .files{list-style:none;padding:0}
+  .files li{padding:12px 0;border-bottom:1px solid var(--line);margin:0}
+  .files a{font-weight:600;text-decoration:none}
+  .files span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="crumb"><a href="../index.html">← 回示範作品</a>　｜　<a href="../docs/10-browser-helper.html">5 步驟操作說明</a></p>
+    <span class="eyebrow">10 ／ 已有示範</span>
+    <h1>瀏覽器小幫手｜出貨追蹤</h1>
+    <p class="sub">Playwright ＋ 電腦已安裝的 Edge／Chrome　｜　黑貓、宅配通、嘉里大榮</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p>用真正的瀏覽器到貨運商公開查件頁，一次查 15 筆出貨的配送狀態，產出 Excel、摘要與查件頁截圖。下列檔案就是 2026-12-09 實際執行的成品。</p>
+
+  <div class="note">15 筆全部「查無此單號」是預期結果：清單裡的託運單號是示範用的虛構號碼，三家貨運商如實回覆查無。換成真單號就會顯示實際貨態。</div>
+
+  <h2>查件頁截圖（實際執行）</h2>
+  <div class="shots">
+    <figure class="shot">
+      <img src="%E7%94%A2%E5%87%BA/%E6%88%AA%E5%9C%96/01-%E9%BB%91%E8%B2%93%E5%AE%85%E6%80%A5%E4%BE%BF-%E6%9F%A5%E4%BB%B6%E7%B5%90%E6%9E%9C.png" alt="黑貓宅急便查件結果" loading="lazy">
+      <figcaption>黑貓宅急便｜一般包裹查詢（5 筆一次）</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="%E7%94%A2%E5%87%BA/%E6%88%AA%E5%9C%96/02-%E5%AE%85%E9%85%8D%E9%80%9A-%E6%9F%A5%E4%BB%B6%E7%B5%90%E6%9E%9C.png" alt="宅配通查件結果" loading="lazy">
+      <figcaption>宅配通｜多筆查件（5 筆一次）</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="%E7%94%A2%E5%87%BA/%E6%88%AA%E5%9C%96/03-%E5%98%89%E9%87%8C%E5%A4%A7%E6%A6%AE-%E6%9F%A5%E4%BB%B6%E7%B5%90%E6%9E%9C.png" alt="嘉里大榮查件結果" loading="lazy">
+      <figcaption>嘉里大榮｜快速查貨（5 筆一次）</figcaption>
+    </figure>
+  </div>
+
+  <h2>檔案</h2>
+  <ul class="files">
+    <li><a href="%E7%94%A2%E5%87%BA/%E9%85%8D%E9%80%81%E8%BF%BD%E8%B9%A4%E8%A1%A8.xlsx">配送追蹤表.xlsx</a><span>4 個分頁：配送追蹤、要注意、查詢紀錄、摘要</span></li>
+    <li><a href="shipment_tracker.py">shipment_tracker.py</a><span>主程式：開瀏覽器查件、寫 Excel、存截圖</span></li>
+    <li><a href="%E5%9F%B7%E8%A1%8C%E5%87%BA%E8%B2%A8%E8%BF%BD%E8%B9%A4.bat">執行出貨追蹤.bat</a><span>一鍵執行；第一次會自動建立 Python 環境</span></li>
+    <li><a href="%E5%87%BA%E8%B2%A8%E6%B8%85%E5%96%AE.csv">出貨清單.csv</a><span>15 筆示範出貨資料（虛構），可直接換成真實資料</span></li>
+    <li><a href="%E6%93%8D%E4%BD%9C%E8%AA%AA%E6%98%8E.md">操作說明.md</a><span>給客戶看的 5 步驟與常見問題</span></li>
+    <li><a href="README.md">README.md</a><span>設計重點、被擋下的來源、已知限制</span></li>
+  </ul>
+
+  <h2>怎麼用</h2>
+  <p>完整步驟看 <a href="../docs/10-browser-helper.html">5 步驟操作說明</a>。簡單說：把今天的出貨貼進 <code>出貨清單.csv</code>，雙擊 <code>執行出貨追蹤.bat</code>，到 <code>產出\</code> 拿 Excel 與截圖。</p>
+
+</main>
+<footer><div class="wrap"><b>示範作品 · 北大數位工作室</b>　｜　<a href="../index.html">回 11 項列表</a></div></footer>
+</body>
+</html>
