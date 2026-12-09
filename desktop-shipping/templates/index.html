@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ shop }} · 今日出貨單小幫手</title>
+<style>
+  :root{
+    --coffee:#6F4E37; --coffee-2:#8B5E3C; --dark:#3B2F2F;
+    --cream:#FBF7F2; --paper:#FFFFFF; --line:#E9DED3;
+    --red:#C0392B; --red-bg:#FDECEA; --green:#2E7D4F; --green-bg:#EAF6EF;
+    --muted:#8A7F78; --amber:#B7791F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--dark);
+       font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體",system-ui,-apple-system,sans-serif;
+       font-size:15px;line-height:1.55}
+  a{color:var(--coffee)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 40px}
+
+  /* header */
+  header{background:linear-gradient(135deg,#3B2F2F 0%,#6F4E37 60%,#8B5E3C 100%);color:#fff}
+  .head-in{max-width:1180px;margin:0 auto;padding:22px 18px 26px}
+  .brandline{display:flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.4px;opacity:.92}
+  .brandline .dot{width:6px;height:6px;border-radius:50%;background:#E8C9A0}
+  .demo-tag{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+            padding:4px 10px;border-radius:999px;font-size:12px}
+  h1{margin:10px 0 4px;font-size:27px;font-weight:800;letter-spacing:.5px}
+  .sub{opacity:.85;font-size:13.5px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:-18px 0 18px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+        box-shadow:0 6px 18px rgba(59,47,47,.06)}
+  .stat .k{font-size:12.5px;color:var(--muted)}
+  .stat .v{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .stat.bad .v{color:var(--red)}
+  .stat.good .v{color:var(--green)}
+
+  /* layout */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+  @media (max-width:960px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;
+        box-shadow:0 8px 24px rgba(59,47,47,.05);padding:18px 18px 20px}
+  .card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .card h2 .num{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--coffee);
+                color:#fff;font-size:13px;align-items:center;justify-content:center}
+  .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;
+       font-size:13.5px;cursor:pointer;color:var(--dark);font-family:inherit}
+  .tab.on{background:var(--coffee);border-color:var(--coffee);color:#fff;font-weight:700}
+  .pane{display:none}
+  .pane.on{display:block}
+
+  /* form */
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row.one{grid-template-columns:1fr}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 4px}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+        font-size:14px;font-family:inherit;background:#fff;color:var(--dark)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(111,78,55,.25);border-color:var(--coffee-2)}
+  textarea{min-height:112px;resize:vertical;line-height:1.6}
+  .btn{border:0;border-radius:11px;padding:11px 18px;font-size:14.5px;font-weight:700;cursor:pointer;
+       font-family:inherit;background:var(--coffee);color:#fff}
+  .btn:hover{background:var(--coffee-2)}
+  .btn.ghost{background:#fff;color:var(--coffee);border:1px solid var(--line);font-weight:600}
+  .btn.ghost:hover{background:var(--cream)}
+  .btn.danger{background:#fff;color:var(--red);border:1px solid #F0C9C4}
+  .btn.big{width:100%;padding:15px;font-size:16.5px;border-radius:13px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+  /* table */
+  .toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{position:sticky;top:0;background:#F3EBE3;color:var(--dark);text-align:left;padding:9px 8px;
+     font-size:12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+  td{padding:9px 8px;border-bottom:1px solid #F2EAE2;vertical-align:top}
+  tr.bad td{background:var(--red-bg)}
+  tr:hover td{background:#FCF8F4}
+  tr.bad:hover td{background:#FBE2DF}
+  .num{text-align:right;white-space:nowrap}
+  .muted{color:var(--muted)}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--green-bg);color:var(--green)}
+  .chip.bad{background:#F8D7D2;color:var(--red)}
+  .chip.src{background:#EFE7DF;color:var(--coffee);font-weight:600}
+  .linkbtn{border:0;background:none;color:var(--red);cursor:pointer;font-size:12.5px;padding:0;font-family:inherit}
+  .linkbtn:hover{text-decoration:underline}
+  .empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13.5px}
+
+  /* generate */
+  .gen{margin-top:18px}
+  .genbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .genbox .grow{flex:1;min-width:240px}
+  .result{margin-top:14px;border:1px dashed #D8C7B6;border-radius:12px;padding:14px;background:#FFFDF9;display:none}
+  .result.on{display:block}
+  .result .line{font-weight:700;margin-bottom:10px}
+  .files{display:flex;gap:10px;flex-wrap:wrap}
+  .file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;
+        border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--dark);font-size:13.5px}
+  .file:hover{border-color:var(--coffee-2);background:var(--cream)}
+  .file b{color:var(--coffee)}
+
+  /* modal */
+  .mask{position:fixed;inset:0;background:rgba(43,33,28,.45);display:none;align-items:center;
+        justify-content:center;padding:18px;z-index:50}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:980px;width:100%;max-height:86vh;display:flex;
+         flex-direction:column;overflow:hidden}
+  .modal .mh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .modal .mh h3{margin:0;font-size:16px}
+  .modal .mb{padding:14px 18px;overflow:auto}
+  .modal .mf{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+  .modal table{font-size:12.5px}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+         background:#2E2622;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;
+         opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#8E2A21}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brandline"><span class="dot"></span>{{ brand }}<span class="demo-tag">示範作品 · 資料為示範</span></div>
+    <h1>{{ shop }} · 今日出貨單小幫手</h1>
+    <div class="sub">{{ today }}　把官網、LINE、電話的訂單收進來，一鍵出貨單與揀貨單</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="k">今日訂單</div><div class="v" id="s-total">0</div></div>
+    <div class="stat good"><div class="k">正常可出貨</div><div class="v" id="s-ok">0</div></div>
+    <div class="stat bad"><div class="k">待處理異常</div><div class="v" id="s-bad">0</div></div>
+    <div class="stat"><div class="k">出貨盒數 / 金額</div><div class="v" id="s-box">0</div><div class="k" id="s-amt">NT$ 0</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- 左：加入訂單 -->
+    <section class="card">
+      <h2><span class="num">1</span>加入訂單</h2>
+      <p class="hint">三種方式都可以，加進來之後在右邊檢查，有問題的會自動標紅。</p>
+
+      <div class="tabs">
+        <button class="tab on" data-pane="manual">手動建立</button>
+        <button class="tab" data-pane="paste">貼上訊息</button>
+        <button class="tab" data-pane="mail">匯入信件</button>
+      </div>
+
+      <!-- 手動 -->
+      <div class="pane on" id="pane-manual">
+        <div class="row">
+          <div><label>姓名 *</label><input id="m-name" placeholder="王雅婷"></div>
+          <div><label>電話 *</label><input id="m-phone" placeholder="0912-345-678"></div>
+        </div>
+        <div class="row one"><label>地址 *</label><input id="m-addr" placeholder="台北市大安區復興南路一段100號3樓"></div>
+        <div class="row">
+          <div><label>品項</label>
+            <select id="m-item">
+              {% for name, price in prices.items() %}<option value="{{ name }}">{{ name }}（NT$ {{ price }}）</option>{% endfor %}
+            </select>
+          </div>
+          <div><label>數量（盒）</label><input id="m-qty" type="number" min="0" value="1"></div>
+        </div>
+        <div class="row">
+          <div><label>金額（留空自動算）</label><input id="m-amt" type="number" min="0" placeholder="自動"></div>
+          <div><label>備註</label><input id="m-note" placeholder="例如：下午到貨、要發票"></div>
+        </div>
+        <div class="actions"><button class="btn" id="btn-add">加入訂單</button></div>
+      </div>
+
+      <!-- 貼上訊息 -->
+      <div class="pane" id="pane-paste">
+        <div class="row">
+          <div><label>來源</label>
+            <select id="p-source">
+              <option value="LINE">LINE</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="簡訊">簡訊</option>
+              <option value="手動">其他</option>
+            </select>
+          </div>
+          <div><label>&nbsp;</label><div class="muted" style="font-size:12.5px;padding-top:9px">一行一筆，貼上後按預覽</div></div>
+        </div>
+        <label>訊息內容</label>
+        <textarea id="p-text" placeholder="王雅婷 2盒 中焙 台北市大安區復興南路一段100號3樓 0912-345-678&#10;陳太太 3盒 深焙 台北市內湖區成功路四段12號 0961-333-777"></textarea>
+        <div class="actions"><button class="btn" id="btn-preview-text">解析預覽</button></div>
+      </div>
+
+      <!-- 信件 -->
+      <div class="pane" id="pane-mail">
+        <p class="hint" style="margin-top:0">支援 Gmail／Outlook 另存的 <b>.eml</b>，或直接把信件內容貼進來。主旨與內容都會一起解析。</p>
+        <label>貼上信件內容</label>
+        <textarea id="e-text" placeholder="主旨：12月禮盒訂購&#10;您好，我要訂 中焙禮盒 2 盒，寄到台北市信義區松仁路20號，電話 0933-222-111，謝謝。"></textarea>
+        <label style="margin-top:10px">或上傳 .eml（可多選）</label>
+        <input id="e-file" type="file" accept=".eml,message/rfc822" multiple>
+        <div class="actions">
+          <button class="btn" id="btn-preview-mail">解析預覽</button>
+          <button class="btn ghost" id="btn-preview-eml">解析上傳檔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：清單 -->
+    <section class="card">
+      <h2><span class="num">2</span>今日訂單<span class="muted" style="font-size:12.5px;font-weight:400">（紅底＝異常，不列入出貨）</span></h2>
+      <div class="toolbar">
+        <button class="btn ghost" id="btn-demo">載入示範資料</button>
+        <button class="btn danger" id="btn-clear">清空今日</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th>來源</th><th>姓名</th><th>電話</th><th>地址</th><th>品項</th>
+            <th class="num">數量</th><th class="num">金額</th><th>狀態</th><th></th>
+          </tr></thead>
+          <tbody id="tbody"><tr><td colspan="9" class="empty">還沒有訂單，從左邊加入，或按「載入示範資料」。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 產生 -->
+  <section class="card gen">
+    <h2><span class="num">3</span>產生今天的出貨單</h2>
+    <p class="hint">只會把「正常」的訂單放進出貨單與揀貨單；異常的會留在清單裡等你修。</p>
+    <div class="genbox">
+      <div class="grow">
+        <div class="muted" id="gen-note">目前 0 筆正常訂單。</div>
+      </div>
+      <button class="btn big" id="btn-generate" style="max-width:320px">產生今日出貨單</button>
+    </div>
+    <div class="result" id="result">
+      <div class="line" id="result-line"></div>
+      <div class="files" id="result-files"></div>
+      <div class="muted" style="margin-top:10px;font-size:12.5px" id="result-dir"></div>
+    </div>
+  </section>
+
+  <footer>示範作品 · 北大數位工作室　｜　資料只存在這台電腦（data\orders.json），不會上傳</footer>
+</div>
+
+<!-- 預覽 modal -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mh"><h3>解析結果預覽</h3><span class="muted" id="preview-note" style="font-size:12.5px"></span></div>
+    <div class="mb">
+      <table>
+        <thead><tr><th></th><th>姓名</th><th>電話</th><th>地址</th><th>品項</th><th class="num">數量</th><th class="num">金額</th></tr></thead>
+        <tbody id="preview-body"></tbody>
+      </table>
+    </div>
+    <div class="mf">
+      <button class="btn ghost" id="btn-cancel">取消</button>
+      <button class="btn" id="btn-confirm">確認匯入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRICES = {{ prices|tojson }};
+let state = {orders: [], summary: {total:0, ok:0, bad:0, boxes:0, amount:0}};
+let preview = {rows: [], source: "LINE"};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (n) => (n == null ? "—" : "NT$ " + Number(n).toLocaleString("zh-TW"));
+
+function toast(msg, isErr) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast on" + (isErr ? " err" : "");
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => { t.className = "toast"; }, 3200);
+}
+
+function render() {
+  const s = state.summary;
+  $("s-total").textContent = s.total;
+  $("s-ok").textContent = s.ok;
+  $("s-bad").textContent = s.bad;
+  $("s-box").textContent = s.boxes + " 盒";
+  $("s-amt").textContent = money(s.amount);
+  $("gen-note").textContent = `目前 ${s.ok} 筆正常訂單、${s.boxes} 盒，可產生出貨單。` +
+    (s.bad ? `　另有 ${s.bad} 筆異常待處理。` : "");
+
+  const tb = $("tbody");
+  if (!state.orders.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="empty">還沒有訂單，從左邊加入，或按「載入示範資料」。</td></tr>';
+    return;
+  }
+  tb.innerHTML = state.orders.map(o => {
+    const bad = o.problems && o.problems.length;
+    const status = bad
+      ? `<span class="chip bad">${esc(o.problems.map(p => p.type).join("、"))}</span>`
+      : '<span class="chip ok">正常</span>';
+    const tip = bad ? o.problems.map(p => p.detail).join("\n") : "";
+    return `<tr class="${bad ? "bad" : ""}" title="${esc(tip)}">
+      <td><span class="chip src">${esc(o["來源"])}</span></td>
+      <td>${esc(o["姓名"])}</td>
+      <td class="muted">${esc(o["電話"]) || "—"}</td>
+      <td>${esc(o["地址"]) || '<span class="muted">（缺）</span>'}</td>
+      <td>${esc(o["品項"]) || '<span class="muted">（不明）</span>'}</td>
+      <td class="num">${o["數量"] == null ? "—" : o["數量"]}</td>
+      <td class="num">${o["金額"] == null ? "—" : Number(o["金額"]).toLocaleString("zh-TW")}</td>
+      <td>${status}</td>
+      <td><button class="linkbtn" onclick="delOrder('${o.id}')">刪除</button></td>
+    </tr>`;
+  }).join("");
+}
+
+async function api(url, opts) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+async function refresh() {
+  const data = await api("/api/state");
+  state = data;
+  render();
+}
+
+/* ---------- 手動 ---------- */
+function autoAmount() {
+  const item = $("m-item").value;
+  const qty = parseInt($("m-qty").value || "0", 10);
+  const amt = $("m-amt");
+  if (!amt.dataset.manual) amt.value = (PRICES[item] || 0) * (isNaN(qty) ? 0 : qty) || "";
+}
+$("m-item").addEventListener("change", () => { $("m-amt").dataset.manual = ""; autoAmount(); });
+$("m-qty").addEventListener("input", () => { $("m-amt").dataset.manual = ""; autoAmount(); });
+$("m-amt").addEventListener("input", () => { $("m-amt").dataset.manual = "1"; });
+
+$("btn-add").onclick = async () => {
+  const body = {
+    "姓名": $("m-name").value.trim(),
+    "電話": $("m-phone").value.trim(),
+    "地址": $("m-addr").value.trim(),
+    "品項": $("m-item").value,
+    "數量": $("m-qty").value,
+    "金額": $("m-amt").value,
+    "原始": $("m-note").value.trim(),
+    "來源": "手動"
+  };
+  if (!body["姓名"]) { toast("請先填姓名", true); return; }
+  try {
+    const d = await api("/api/add", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+    state = d.state; render();
+    ["m-name","m-phone","m-addr","m-note"].forEach(id => $(id).value = "");
+    $("m-qty").value = 1; $("m-amt").value = ""; $("m-amt").dataset.manual = ""; autoAmount();
+    toast("已加入 1 筆");
+  } catch (e) { toast("加入失敗：" + e.message, true); }
+};
+
+/* ---------- 貼上訊息 ---------- */
+$("btn-preview-text").onclick = async () => {
+  const text = $("p-text").value.trim();
+  if (!text) { toast("請先貼上訊息", true); return; }
+  try {
+    const d = await api("/api/preview/text", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({text, source: $("p-source").value})});
+    openPreview(d.rows, $("p-source").value, `共 ${d.lines} 行，解析出 ${d.rows.length} 筆`);
+  } catch (e) { toast("解析失敗：" + e.message, true); }
+};
+
+/* ---------- 信件 ---------- */
+$("btn-preview-mail").onclick = async () => {
+  const text = $("e-text").value.trim();
+  if (!text) { toast("請先貼上信件內容", true); return; }
+  try {
+    const d = await api("/api/preview/text", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({text, source: "信件"})});
+    openPreview(d.rows, "信件", `解析出 ${d.rows.length} 筆`);
+  } catch (e) { toast("解析失敗：" + e.message, true); }
+};
+
+$("btn-preview-eml").onclick = async () => {
+  const files = $("e-file").files;
+  if (!files.length) { toast("請先選擇 .eml 檔", true); return; }
+  const fd = new FormData();
+  for (const f of files) fd.append("files", f);
+  try {
+    const d = await api("/api/preview/eml", {method:"POST", body: fd});
+    openPreview(d.rows, "信件", `讀取 ${d.files} 個檔案，解析出 ${d.rows.length} 筆`);
+  } catch (e) { toast("讀取失敗：" + e.message, true); }
+};
+
+/* ---------- 預覽 modal ---------- */
+function openPreview(rows, source, note) {
+  preview = {rows, source};
+  $("preview-note").textContent = note;
+  $("preview-body").innerHTML = rows.map((r, i) => `
+    <tr>
+      <td><input type="checkbox" class="pv" data-i="${i}" checked></td>
+      <td>${esc(r["姓名"]) || '<span class="muted">（無）</span>'}</td>
+      <td class="muted">${esc(r["電話"]) || "—"}</td>
+      <td>${esc(r["地址"]) || '<span class="muted">（無）</span>'}</td>
+      <td>${esc(r["品項"]) || '<span class="muted">（不明）</span>'}</td>
+      <td class="num">${r["數量"] == null ? "—" : r["數量"]}</td>
+      <td class="num">${r["金額"] == null ? "—" : Number(r["金額"]).toLocaleString("zh-TW")}</td>
+    </tr>`).join("") || '<tr><td colspan="7" class="empty">這批文字裡找不到可辨識的訂單。</td></tr>';
+  $("mask").classList.add("on");
+}
+
+$("btn-cancel").onclick = () => $("mask").classList.remove("on");
+$("mask").addEventListener("click", (e) => { if (e.target === $("mask")) $("mask").classList.remove("on"); });
+
+$("btn-confirm").onclick = async () => {
+  const picked = [];
+  document.querySelectorAll(".pv").forEach(cb => { if (cb.checked) picked.push(preview.rows[+cb.dataset.i]); });
+  if (!picked.length) { toast("沒有勾選任何一筆", true); return; }
+  try {
+    const d = await api("/api/import", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({rows: picked, source: preview.source})});
+    state = d.state; render();
+    $("mask").classList.remove("on");
+    toast(`已匯入 ${d.added} 筆`);
+    if (preview.source === "LINE") $("p-text").value = "";
+    if (preview.source === "信件") $("e-text").value = "";
+  } catch (e) { toast("匯入失敗：" + e.message, true); }
+};
+
+/* ---------- 清單操作 ---------- */
+async function delOrder(id) {
+  try {
+    const d = await api("/api/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id})});
+    state = d.state; render(); toast("已刪除 1 筆");
+  } catch (e) { toast("刪除失敗：" + e.message, true); }
+}
+
+$("btn-clear").onclick = async () => {
+  if (!confirm("確定清空今天所有訂單？這個動作不能復原。")) return;
+  try {
+    const d = await api("/api/clear", {method:"POST"});
+    state = d.state; render(); toast("已清空");
+    $("result").classList.remove("on");
+  } catch (e) { toast("清空失敗：" + e.message, true); }
+};
+
+$("btn-demo").onclick = async () => {
+  if (state.orders.length && !confirm("會覆蓋目前清單，換成 26 筆示範資料（含 7 筆故意錯誤）。要繼續嗎？")) return;
+  try {
+    const d = await api("/api/demo", {method:"POST"});
+    state = d.state; render(); toast("已載入 26 筆示範資料");
+  } catch (e) { toast("載入失敗：" + e.message, true); }
+};
+
+/* ---------- 產生 ---------- */
+$("btn-generate").onclick = async () => {
+  const btn = $("btn-generate");
+  btn.disabled = true; btn.textContent = "產生中…";
+  try {
+    const d = await api("/api/generate", {method:"POST"});
+    $("result").classList.add("on");
+    $("result-line").textContent = d.line;
+    $("result-files").innerHTML = d.files.map(f =>
+      `<a class="file" href="/download/${encodeURIComponent(f.name)}">
+         <b>↓</b><span>${esc(f.label)}<br><span class="muted" style="font-size:11.5px">${(f.size/1024).toFixed(0)} KB</span></span>
+       </a>`).join("");
+    $("result-dir").textContent = "檔案位置：" + d.dir;
+    toast("已產出，可下載");
+  } catch (e) {
+    toast("產生失敗：" + e.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = "產生今日出貨單";
+  }
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+    document.querySelectorAll(".pane").forEach(x => x.classList.remove("on"));
+    t.classList.add("on");
+    $("pane-" + t.dataset.pane).classList.add("on");
+  };
+});
+
+/* init */
+autoAmount();
+refresh().catch(() => toast("讀取資料失敗", true));
+</script>
+</body>
+</html>

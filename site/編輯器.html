@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>內容編輯器｜山腳下咖啡</title>
+<meta name="theme-color" content="#f7f1e6">
+<style>
+  :root{
+    --ink:#241c16; --ink-soft:#4a3d33; --muted:#75665a;
+    --cream:#f7f1e6; --paper:#fffaf3; --clay:#b4552d; --clay-dark:#93401f;
+    --leaf:#4b5d3f; --line:rgba(36,28,22,.14);
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+  h1,h2,h3{margin:0;line-height:1.3}
+  p{margin:0}
+  button{font:inherit;color:inherit;cursor:pointer}
+  a{color:var(--clay)}
+  :focus-visible{outline:3px solid var(--clay);outline-offset:2px;border-radius:6px}
+
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(247,241,230,.94);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .topbar-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .topbar h1{font-size:1.05rem;letter-spacing:.02em;margin-right:auto}
+  .topbar h1 small{display:block;font-size:.66rem;letter-spacing:.18em;color:var(--muted);font-weight:600}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:40px;padding:0 16px;border-radius:999px;border:1px solid transparent;
+    background:var(--ink);color:var(--paper);font-size:.85rem;font-weight:700;text-decoration:none;
+  }
+  .btn:hover{background:#3a2c22}
+  .btn--clay{background:var(--clay)}
+  .btn--clay:hover{background:var(--clay-dark)}
+  .btn--ghost{background:transparent;color:var(--ink);border-color:rgba(36,28,22,.25)}
+  .btn--ghost:hover{background:rgba(36,28,22,.06)}
+
+  main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+  .intro{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:20px;font-size:.88rem;color:var(--ink-soft);
+  }
+  .intro b{color:var(--ink)}
+  .intro ol{margin:8px 0 0;padding-left:20px}
+  .intro li{margin:3px 0}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .card > h2{font-size:1rem;margin-bottom:4px}
+  .card > .hint{font-size:.78rem;color:var(--muted);margin-bottom:16px}
+
+  .grid{display:grid;gap:12px}
+  @media (min-width:720px){.grid--2{grid-template-columns:1fr 1fr}}
+  .f{display:block}
+  .f > span{display:block;font-size:.76rem;font-weight:700;color:var(--ink-soft);margin-bottom:5px}
+  .f input,.f textarea{
+    width:100%;padding:9px 11px;border:1px solid rgba(36,28,22,.2);border-radius:9px;
+    background:#fffdf9;font:inherit;font-size:.9rem;color:var(--ink);
+  }
+  .f textarea{resize:vertical;min-height:64px;line-height:1.55}
+  .f input:focus,.f textarea:focus{outline:none;border-color:var(--clay);box-shadow:0 0 0 3px rgba(180,85,45,.14)}
+  .f .tip{display:block;font-size:.7rem;color:var(--muted);margin-top:3px;font-weight:400}
+
+  .row{display:grid;gap:8px;grid-template-columns:1fr 40px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .line{display:grid;gap:8px;grid-template-columns:1fr}
+  @media (min-width:640px){
+    .row .line{grid-template-columns:1.1fr 1.6fr 96px}
+    .row.faq .line{grid-template-columns:1.1fr 2.2fr}
+  }
+  .row input,.row textarea{
+    width:100%;padding:8px 10px;border:1px solid rgba(36,28,22,.18);border-radius:8px;
+    background:#fffdf9;font:inherit;font-size:.86rem;
+  }
+  .row textarea{min-height:48px;resize:vertical}
+  .row input:focus,.row textarea:focus{outline:none;border-color:var(--clay)}
+  .del{
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(180,85,45,.35);
+    background:transparent;color:var(--clay);font-size:1.1rem;line-height:1;align-self:start;
+  }
+  .del:hover{background:var(--clay);color:#fff}
+
+  .add{
+    margin-top:12px;border:1px dashed rgba(36,28,22,.3);background:transparent;
+    border-radius:10px;padding:9px 14px;font-size:.85rem;font-weight:700;color:var(--ink-soft);
+  }
+  .add:hover{background:rgba(36,28,22,.05)}
+
+  .footer-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+  .status{font-size:.8rem;color:var(--muted)}
+
+  .toast{
+    position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;
+    font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100% - 32px);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  details.out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  details.out summary{cursor:pointer;font-size:.82rem;font-weight:700;color:var(--ink-soft)}
+  details.out pre{
+    margin:10px 0 0;max-height:320px;overflow:auto;background:#2b2119;color:#f1e5d4;
+    padding:14px;border-radius:10px;font-size:.74rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;
+  }
+
+  .err{
+    background:#fff3f0;border:1px solid #e3b3a5;color:#8a3a20;
+    padding:14px 16px;border-radius:12px;font-size:.88rem;margin-bottom:16px;
+  }
+  .err[hidden]{display:none}
+
+  footer.editor-foot{max-width:1080px;margin:0 auto;padding:0 20px 40px;font-size:.74rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <h1>內容編輯器<small>山腳下咖啡 · 改字不改版面</small></h1>
+    <a class="btn btn--ghost" href="index.html" target="_blank" rel="noopener">預覽網站</a>
+    <button class="btn btn--clay" type="button" id="exportBtn">產出 content.js</button>
+  </div>
+</header>
+
+<main>
+  <div class="err" id="err" hidden>
+    讀不到 <b>content.js</b>。請把這個編輯器和 content.js、index.html 放在同一個資料夾，再用瀏覽器開啟。
+  </div>
+
+  <div class="intro" id="intro">
+    <b>怎麼用：</b>改下面的欄位 → 按右上角「產出 content.js」→ 下載的檔案覆蓋資料夾裡原本的 content.js → 重新整理 index.html。
+    <ol>
+      <li>這個編輯器不會直接改你電腦上的檔案，它只負責產生一個新的 content.js。</li>
+      <li>按「預覽網站」可以先看結果；還沒覆蓋前，網站還是舊內容。</li>
+      <li>想改單一句話，其實用記事本打開 content.js 搜尋那句話最快，不一定要開這個頁面。</li>
+    </ol>
+  </div>
+
+  <div id="app"></div>
+
+  <div class="card">
+    <h2>完成後</h2>
+    <p class="hint">下載的 content.js 覆蓋原檔，然後重新整理 index.html 就會看到新內容。</p>
+    <div class="footer-actions">
+      <button class="btn btn--clay" type="button" id="exportBtn2">產出 content.js</button>
+      <button class="btn btn--ghost" type="button" id="copyBtn">複製內容</button>
+      <span class="status" id="status">尚未產出</span>
+    </div>
+    <details class="out">
+      <summary>看這次會產出的檔案內容</summary>
+      <pre id="outPreview">按「產出 content.js」後，這裡會顯示內容。</pre>
+    </details>
+  </div>
+</main>
+
+<footer class="editor-foot">示範作品 · 北大數位工作室</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script>
+(function(){
+  var data = null;
+  var esc = function(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+  var get = function(obj, path){
+    return path.split('.').reduce(function(o, k){ return (o == null ? o : o[k]); }, obj);
+  };
+  var set = function(obj, path, val){
+    var ks = path.split('.'); var last = ks.pop(); var t = obj;
+    ks.forEach(function(k){ t = t[k]; });
+    t[last] = val;
+  };
+  var $ = function(id){ return document.getElementById(id); };
+
+  function field(label, path, opts){
+    opts = opts || {};
+    var v = get(data, path);
+    var tip = opts.tip ? '<span class="tip">' + esc(opts.tip) + '</span>' : '';
+    if (opts.lines) {
+      var text = Array.isArray(v) ? v.join('\n') : (v || '');
+      return '<label class="f"><span>' + esc(label) + '</span>' +
+        '<textarea rows="' + (opts.rows || 3) + '" data-path="' + path + '" data-lines="1">' + esc(text) + '</textarea>' + tip + '</label>';
+    }
+    if (opts.area) {
+      return '<label class="f"><span>' + esc(label) + '</span>' +
+        '<textarea rows="' + (opts.rows || 3) + '" data-path="' + path + '">' + esc(v || '') + '</textarea>' + tip + '</label>';
+    }
+    var type = opts.number ? 'number' : 'text';
+    return '<label class="f"><span>' + esc(label) + '</span>' +
+      '<input type="' + type + '" data-path="' + path + '" value="' + esc(v == null ? '' : v) + '">' + tip + '</label>';
+  }
+
+  function card(title, hint, body){
+    return '<section class="card"><h2>' + esc(title) + '</h2>' +
+      (hint ? '<p class="hint">' + hint + '</p>' : '') + body + '</section>';
+  }
+
+  function money(v){ return Number(v || 0).toLocaleString('en-US'); }
+
+  function render(){
+    var S = data;
+    var html = '';
+
+    html += card('品牌', '店名會出現在頁首、頁尾與瀏覽器標籤。', 
+      '<div class="grid grid--2">' +
+        field('店名', 'brand.name') +
+        field('英文副標', 'brand.en') +
+        field('瀏覽器標題（SEO 標題）', 'brand.title') +
+        field('網站描述（搜尋結果會用到）', 'brand.description', {area:true, rows:2}) +
+      '</div>');
+
+    html += card('首屏', '第一眼看到的字。標題可用 Enter 換行；「強調字」會變成橘色那幾個字。',
+      '<div class="grid grid--2">' +
+        field('上方小字', 'hero.eyebrow') +
+        field('強調字（要和標題裡的文字一樣）', 'hero.accent') +
+        field('大標題', 'hero.title', {area:true, rows:3, tip:'用 Enter 換行。'}) +
+        field('一句定位（說明）', 'hero.lede', {area:true, rows:3}) +
+        field('主要按鈕文字', 'hero.primary') +
+        field('次要按鈕文字', 'hero.secondary') +
+        field('首屏下方三點（一行一點）', 'hero.facts', {lines:true, rows:3}) +
+      '</div>');
+
+    html += card('跑馬燈（桌機才顯示）', '一行一項，建議 3–5 項。',
+      field('項目', 'ticker', {lines:true, rows:4}));
+
+    html += card('兩間店', '地址、電話、營業時間。地圖連結貼 Google 地圖的網址即可。',
+      S.stores.items.map(function(s, i){
+        return '<div style="padding:12px 0;border-bottom:1px dashed var(--line)">' +
+          '<div class="grid grid--2">' +
+            field('店名' + (i + 1), 'stores.items.' + i + '.name') +
+            field('英文名', 'stores.items.' + i + '.en') +
+            field('標籤（例：安靜・有插座）', 'stores.items.' + i + '.tag') +
+            field('電話', 'stores.items.' + i + '.phone') +
+            field('地址', 'stores.items.' + i + '.address') +
+            field('公休', 'stores.items.' + i + '.closed') +
+          '</div>' +
+          '<div class="grid" style="margin-top:12px">' +
+            field('營業時間（一行一段）', 'stores.items.' + i + '.hours', {lines:true, rows:2}) +
+            field('Google 地圖連結', 'stores.items.' + i + '.map') +
+          '</div>' +
+        '</div>';
+      }).join('') +
+      '<div style="margin-top:14px">' + field('店址示範說明（可留空）', 'stores.note', {area:true, rows:2}) + '</div>');
+
+    html += card('菜單', '價格填數字就好，不用打 NT$。要新增就按下面的按鈕。',
+      '<div id="menuRows">' + S.menu.items.map(function(m, i){ return menuRow(m, i); }).join('') + '</div>' +
+      '<button class="add" type="button" id="addMenu">＋ 新增菜單品項</button>' +
+      '<div style="margin-top:16px">' + field('菜單下方備註（一行一項）', 'menu.notes', {lines:true, rows:3}) + '</div>');
+
+    html += card('禮盒', '「加入詢問」按鈕會自動帶入名稱與價格，不用另外設定。',
+      '<div id="giftRows">' + S.gifts.items.map(function(g, i){ return giftRow(g, i); }).join('') + '</div>' +
+      '<button class="add" type="button" id="addGift">＋ 新增禮盒</button>' +
+      '<div style="margin-top:16px">' + field('禮盒下方備註', 'gifts.note', {area:true, rows:2}) + '</div>');
+
+    html += card('常見問題', '問題短一點比較好讀；答案可以長。',
+      '<div id="faqRows">' + S.faq.items.map(function(f, i){ return faqRow(f, i); }).join('') + '</div>' +
+      '<button class="add" type="button" id="addFaq">＋ 新增問題</button>');
+
+    html += card('聯絡與預約', '電話會自動變成可點擊的號碼。',
+      '<div class="grid grid--2">' +
+        field('區塊標題', 'contact.title') +
+        field('Email', 'contact.email') +
+        field('說明文字', 'contact.lede', {area:true, rows:2}) +
+        field('回覆時間', 'contact.reply') +
+        field('表單下方小字', 'contact.formNote', {area:true, rows:2}) +
+        field('送出後的提示（示範用）', 'contact.successNote', {area:true, rows:2}) +
+        field('想問的事（輸入框提示）', 'contact.notePlaceholder') +
+        field('詢問清單（空白時提示）', 'contact.cartPlaceholder') +
+        field('店別選項（一行一個）', 'contact.storeOptions', {lines:true, rows:3}) +
+        field('人數選項（一行一個）', 'contact.peopleOptions', {lines:true, rows:3}) +
+      '</div>' +
+      '<div class="grid" style="margin-top:12px">' +
+        '<div><span class="f"><span style="display:block;font-size:.76rem;font-weight:700;color:var(--ink-soft);margin-bottom:5px">電話（兩間店）</span></span>' +
+          S.contact.phones.map(function(p, i){
+            return '<div class="grid grid--2" style="margin-bottom:8px">' +
+              field('名稱', 'contact.phones.' + i + '.label') +
+              field('號碼', 'contact.phones.' + i + '.number') +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>');
+
+    html += card('頁尾', '「示範作品 · 北大數位工作室」這行建議保留到交付前。',
+      '<div class="grid grid--2">' +
+        field('版權列（{year} 會自動換成年份）', 'footer.copyright') +
+        field('右下署名', 'footer.credit') +
+        field('首屏角落小標', 'footer.demoBadge') +
+      '</div>');
+
+    $('app').innerHTML = html;
+  }
+
+  function menuRow(m, i){
+    return '<div class="row">' +
+      '<div class="line">' +
+        '<input data-arr="menu.items" data-i="' + i + '" data-k="name" value="' + esc(m.name) + '" placeholder="品項名稱">' +
+        '<input data-arr="menu.items" data-i="' + i + '" data-k="desc" value="' + esc(m.desc) + '" placeholder="說明（可留空）">' +
+        '<input type="number" data-arr="menu.items" data-i="' + i + '" data-k="price" value="' + esc(m.price) + '" placeholder="價格">' +
+      '</div>' +
+      '<button class="del" type="button" data-del="menu" data-i="' + i + '" title="刪除這一項">×</button>' +
+    '</div>';
+  }
+
+  function giftRow(g, i){
+    return '<div class="row">' +
+      '<div class="line">' +
+        '<input data-arr="gifts.items" data-i="' + i + '" data-k="name" value="' + esc(g.name) + '" placeholder="禮盒名稱">' +
+        '<input data-arr="gifts.items" data-i="' + i + '" data-k="desc" value="' + esc(g.desc) + '" placeholder="說明（可留空）">' +
+        '<input type="number" data-arr="gifts.items" data-i="' + i + '" data-k="price" value="' + esc(g.price) + '" placeholder="價格">' +
+      '</div>' +
+      '<button class="del" type="button" data-del="gift" data-i="' + i + '" title="刪除這一項">×</button>' +
+    '</div>';
+  }
+
+  function faqRow(f, i){
+    return '<div class="row faq">' +
+      '<div class="line">' +
+        '<input data-arr="faq.items" data-i="' + i + '" data-k="q" value="' + esc(f.q) + '" placeholder="問題">' +
+        '<textarea data-arr="faq.items" data-i="' + i + '" data-k="a" placeholder="答案">' + esc(f.a) + '</textarea>' +
+      '</div>' +
+      '<button class="del" type="button" data-del="faq" data-i="' + i + '" title="刪除這一題">×</button>' +
+    '</div>';
+  }
+
+  function bind(){
+    $('app').addEventListener('input', function(e){
+      var t = e.target;
+      if (t.dataset.path) {
+        if (t.dataset.lines) {
+          set(data, t.dataset.path, t.value.split('\n').filter(function(s){ return s.trim() !== ''; }));
+        } else if (t.type === 'number') {
+          set(data, t.dataset.path, Number(t.value) || 0);
+        } else {
+          set(data, t.dataset.path, t.value);
+        }
+      } else if (t.dataset.arr) {
+        var arr = get(data, t.dataset.arr);
+        var item = arr[Number(t.dataset.i)];
+        if (!item) return;
+        item[t.dataset.k] = (t.type === 'number') ? (Number(t.value) || 0) : t.value;
+      }
+    });
+
+    $('app').addEventListener('click', function(e){
+      var t = e.target;
+      if (t.dataset.del) {
+        var map = { menu: 'menu.items', gift: 'gifts.items', faq: 'faq.items' };
+        var arr = get(data, map[t.dataset.del]);
+        var idx = Number(t.dataset.i);
+        if (arr.length <= 1) { toast('至少留一項，不能刪到空'); return; }
+        arr.splice(idx, 1);
+        render();
+        return;
+      }
+      if (t.id === 'addMenu') {
+        data.menu.items.push({ name: '新飲品', desc: '', price: 120 });
+        render(); focusLast('#menuRows');
+      } else if (t.id === 'addGift') {
+        data.gifts.items.push({ name: '新禮盒', desc: '', price: 500 });
+        render(); focusLast('#giftRows');
+      } else if (t.id === 'addFaq') {
+        data.faq.items.push({ q: '新問題？', a: '' });
+        render(); focusLast('#faqRows');
+      }
+    });
+
+    $('exportBtn').addEventListener('click', doExport);
+    $('exportBtn2').addEventListener('click', doExport);
+    $('copyBtn').addEventListener('click', doCopy);
+  }
+
+  function focusLast(sel){
+    var box = document.querySelector(sel);
+    if (!box) return;
+    var fields = box.querySelectorAll('input, textarea');
+    if (fields.length) fields[fields.length - 1].focus();
+  }
+
+  function validate(){
+    if (!data.brand.name.trim()) return '店名不能空白。';
+    if (!data.hero.title.trim()) return '首屏大標題不能空白。';
+    var bad = data.menu.items.filter(function(m){ return !String(m.name).trim(); });
+    if (bad.length) return '菜單裡有品項沒填名稱。';
+    var badPrice = data.menu.items.filter(function(m){ return !(Number(m.price) > 0); });
+    if (badPrice.length) return '菜單裡有品項的價格是 0 或空白。';
+    var badGift = data.gifts.items.filter(function(g){ return !String(g.name).trim(); });
+    if (badGift.length) return '禮盒裡有商品沒填名稱。';
+    var badGiftPrice = data.gifts.items.filter(function(g){ return !(Number(g.price) > 0); });
+    if (badGiftPrice.length) return '禮盒裡有商品的價格是 0 或空白。';
+    return '';
+  }
+
+  function buildText(){
+    return '// 山腳下咖啡｜網站內容檔\n' +
+      '// 改這裡的字就會換掉網站上的字，版面不用動。\n' +
+      '// 檔案要存成 UTF-8。存錯格式，中文會變亂碼。\n' +
+      'window.SITE_CONTENT = ' + JSON.stringify(data, null, 2) + ';\n';
+  }
+
+  function doExport(){
+    var problem = validate();
+    if (problem) { toast(problem); return; }
+    var text = buildText();
+    var blob = new Blob([text], { type: 'text/javascript;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'content.js';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    $('outPreview').textContent = text;
+    $('status').textContent = '已產出：把下載的 content.js 覆蓋原檔';
+    toast('已產出 content.js，覆蓋原檔後重新整理 index.html');
+  }
+
+  function doCopy(){
+    var problem = validate();
+    if (problem) { toast(problem); return; }
+    var text = buildText();
+    $('outPreview').textContent = text;
+    var done = function(){
+      $('status').textContent = '已複製，貼到 content.js 存檔即可';
+      toast('內容已複製，貼回 content.js 存檔');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { toast('複製失敗，請手動全選下方內容'); }
+    ta.remove();
+  }
+
+  var toastTimer;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  if (!window.SITE_CONTENT) {
+    $('err').hidden = false;
+    $('intro').hidden = true;
+    $('exportBtn').disabled = true;
+    $('exportBtn2').disabled = true;
+    return;
+  }
+
+  data = JSON.parse(JSON.stringify(window.SITE_CONTENT));
+  if (!data.faq) data.faq = { items: [] };
+  if (!data.menu || !Array.isArray(data.menu.items)) data.menu = { items: [] };
+  if (!data.gifts || !Array.isArray(data.gifts.items)) data.gifts = { items: [] };
+  if (!Array.isArray(data.contact.phones)) data.contact.phones = [];
+
+  render();
+  bind();
+
+  window.__buildText = buildText;
+  window.__editorData = function(){ return data; };
+})();
+</script>
+</body>
+</html>
